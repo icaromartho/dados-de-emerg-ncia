@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLEM – Gerador Rede VOA</title>
+<style>
+@media screen {
+  :root{--bg:#f0eeea;--s:#fff;--navy:#0f2040;--navy2:#1a3360;--blue:#1e50a2;
+    --red:#c0392b;--muted:#6b7080;--border:#d0ccc4;--green:#1a6b45;--text:#1a1a2e;--fixed:#e8eefa}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+  #pdf-doc{display:none}
+  .hdr{background:var(--navy);height:56px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:200}
+  .hlogo{font-weight:800;font-size:1rem;color:#fff}
+  .hlogo em{color:#e8523f;font-style:normal}
+  .htag{font-size:.58rem;font-weight:700;color:#d4a017;background:rgba(212,160,23,.15);
+    border:1px solid rgba(212,160,23,.3);padding:2px 7px;border-radius:2px;letter-spacing:.1em;text-transform:uppercase}
+  .prow{display:flex;align-items:center;gap:.6rem}
+  .pbar{width:130px;height:3px;background:rgba(255,255,255,.15);border-radius:2px}
+  .pfill{height:100%;background:#e8523f;border-radius:2px;transition:width .35s}
+  .ptxt{font-size:.65rem;color:rgba(255,255,255,.4);font-family:monospace}
+  .shell{display:flex;min-height:calc(100vh - 56px)}
+  .sb{width:210px;flex-shrink:0;background:var(--navy2);padding:1.2rem 0;
+    position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+  .ss{display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem;cursor:pointer;
+    transition:all .15s;border-left:3px solid transparent}
+  .ss:hover{background:rgba(255,255,255,.06)}
+  .ss.active{background:rgba(232,82,63,.15);border-left-color:#e8523f}
+  .ss.done .sn{background:var(--green);color:#fff}
+  .sn{width:20px;height:20px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.1);
+    color:rgba(255,255,255,.35);font-size:.58rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .ss.active .sn{background:#e8523f;color:#fff}
+  .sl{font-size:.7rem;color:rgba(255,255,255,.45);line-height:1.3}
+  .ss.active .sl,.ss.done .sl{color:rgba(255,255,255,.8)}
+  .main{flex:1;padding:2rem 1.8rem 5rem;max-width:900px}
+  .fa{animation:fu .2s ease}
+  @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .ey{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem}
+  .st{font-size:1.45rem;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+  .sd{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:1.4rem}
+  .card{background:var(--s);border:1px solid var(--border);border-radius:7px;padding:1.3rem;margin-bottom:1rem}
+  .card-fixed{background:var(--fixed);border:1.5px solid #b8c8ee}
+  .cl{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);
+    margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem}
+  .cl::after{content:'';flex:1;height:1px;background:var(--border)}
+  .cl-fixed{color:#0f2040}.cl-fixed::after{background:#b8c8ee}
+  .g{display:grid;gap:.85rem}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .g4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+  .fg{display:flex;flex-direction:column;gap:.28rem}
+  label{font-size:.62rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .req{color:var(--red);margin-left:2px}
+  input[type=text],input[type=tel],input[type=email],select,textarea{
+    background:#f7f6f2;border:1.5px solid var(--border);border-radius:4px;
+    color:var(--text);font-family:inherit;font-size:.85rem;padding:.48rem .65rem;
+    transition:border-color .2s;outline:none;width:100%}
+  input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,
+  select:focus,textarea:focus{border-color:var(--blue);background:#fff;
+    box-shadow:0 0 0 3px rgba(30,80,162,.07)}
+  textarea{resize:vertical;min-height:58px}
+  .fval{background:var(--fixed);border:1.5px solid #b8c8ee;border-radius:4px;
+    padding:.48rem .65rem;font-size:.85rem;color:#0f2040;font-weight:600;line-height:1.4;min-height:36px}
+  .badge-fixo{font-size:.55rem;font-weight:700;color:#1e50a2;background:#d8e4f8;
+    border:1px solid #b0c4e8;border-radius:8px;padding:1px 6px;margin-left:5px;vertical-align:middle}
+  .btn{padding:.52rem 1rem;border-radius:4px;border:none;font-family:inherit;font-size:.78rem;
+    font-weight:600;cursor:pointer;transition:all .16s;display:inline-flex;align-items:center;gap:.3rem}
+  .bp{background:var(--blue);color:#fff}.bp:hover{background:#163d80;transform:translateY(-1px)}
+  .bg{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+  .bg:hover{border-color:var(--blue);color:var(--blue)}
+  .br{background:var(--red);color:#fff}.br:hover{background:#962d22}
+  .bs{padding:.28rem .6rem;font-size:.68rem}
+  .bl{padding:.78rem 1.6rem;font-size:.86rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+  .navr{display:flex;justify-content:space-between;align-items:center;
+    margin-top:2rem;padding-top:1.3rem;border-top:1px solid var(--border)}
+  .addb{width:100%;padding:.5rem;background:transparent;border:1.5px dashed var(--border);
+    border-radius:4px;color:var(--muted);font-size:.7rem;font-weight:600;cursor:pointer;
+    text-align:center;transition:all .2s;margin-top:.35rem;font-family:inherit}
+  .addb:hover{border-color:var(--blue);color:var(--blue);background:rgba(30,80,162,.04)}
+  .rtbl{width:100%;border-collapse:collapse;font-size:.8rem}
+  .rtbl th{background:var(--navy);color:#fff;padding:.5rem .8rem;text-align:left;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase}
+  .rtbl td{padding:.5rem .8rem;border-bottom:1px solid var(--border)}
+  .rtbl tr:nth-child(even) td{background:#f7f6f2}
+  .tok{background:rgba(26,107,69,.12);color:var(--green);font-size:.6rem;padding:1px 5px;border-radius:2px;font-weight:700}
+  .twrn{background:rgba(192,57,43,.1);color:var(--red);font-size:.6rem;padding:1px 5px;border-radius:2px;font-weight:700}
+  .hint{background:#fffbea;border:1.5px solid #e8d44d;border-radius:6px;padding:.8rem 1rem;
+    font-size:.78rem;color:#7a6010;line-height:1.6;margin-bottom:1rem}
+  .info-box{background:#f0f4ff;border:1.5px solid #b8c8ee;border-radius:6px;padding:.75rem 1rem;
+    font-size:.75rem;color:#1a2a4a;line-height:1.7;margin-bottom:1rem}
+  .info-box strong{display:block;margin-bottom:.3rem;font-size:.7rem;color:#0f2040}
+  /* linha de equipamento PRAI */
+  .prai-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:.55rem;align-items:end;
+    padding:.55rem .65rem;background:#f7f6f2;border-radius:4px;border:1px solid var(--border);margin-bottom:.4rem}
+  /* upload */
+  .upload-zone{border:2px dashed var(--border);border-radius:8px;padding:2rem 1.5rem;
+    text-align:center;transition:all .2s;cursor:pointer;position:relative;background:#fafaf8}
+  .upload-zone:hover{border-color:var(--blue);background:#f0f4ff}
+  .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .upload-icon{font-size:2rem;margin-bottom:.5rem;display:block}
+  .upload-lbl{font-size:.8rem;font-weight:600;color:var(--navy);margin-bottom:.2rem}
+  .upload-sub{font-size:.7rem;color:var(--muted)}
+  .upload-ok{background:#f0f8f4;border:2px solid #4a8a4a;border-radius:8px;
+    padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem}
+  .upload-ok-icon{font-size:1.5rem;flex-shrink:0}
+  .upload-ok-name{font-size:.82rem;font-weight:700;color:#1a3a1a;word-break:break-all}
+  .upload-ok-sub{font-size:.68rem;color:#4a8a4a;margin-top:2px}
+  .upload-rm{margin-left:auto;flex-shrink:0}
+  /* ── MOBILE ── */
+  @media(max-width:700px){
+    /* header compacto */
+    .hdr{height:48px;padding:0 1rem}
+    .htag{display:none}
+    .pbar{width:80px}
+    /* sem sidebar lateral — vira nav inferior */
+    .shell{flex-direction:column}
+    .sb{display:none}
+    /* nav inferior fixa */
+    #mob-nav{display:flex!important}
+    /* conteúdo com padding inferior para não sobrepor o nav */
+    .main{padding:1.2rem 1rem 7rem;max-width:100%}
+    /* títulos menores */
+    .st{font-size:1.15rem}
+    .sd{font-size:.76rem;margin-bottom:1rem}
+    /* grids todos colapsam para 1 coluna */
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .s2,.s3,.s4{grid-column:span 1}
+    /* inputs maiores para toque */
+    input[type=text],input[type=tel],input[type=email],select,textarea{
+      font-size:1rem;padding:.6rem .75rem;min-height:44px}
+    .fval{font-size:.9rem;padding:.6rem .75rem;min-height:44px}
+    /* botões maiores */
+    .btn{padding:.65rem 1.1rem;font-size:.82rem;min-height:44px}
+    .bl{padding:.75rem 1.4rem}
+    /* cards */
+    .card{padding:1rem}
+    /* prai row empilha */
+    .prai-row{grid-template-columns:1fr!important}
+    /* upload zone menor */
+    .upload-zone{padding:1.4rem 1rem}
+    /* tabela resumo rola horizontal */
+    .rtbl{font-size:.75rem}
+    .rtbl th,.rtbl td{padding:.4rem .5rem}
+    /* navr botões full width em mobile */
+    .navr{flex-direction:column;gap:.6rem}
+    .navr .btn{width:100%;justify-content:center}
+    /* upload-ok empilha */
+    .upload-ok{flex-wrap:wrap}
+    .upload-rm{width:100%;justify-content:center;margin-left:0;margin-top:.4rem}
+  }
+}
+
+/* nav inferior mobile — fora do @media screen para funcionar sempre */
+#mob-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:var(--navy2);
+  border-top:1px solid rgba(255,255,255,.1);
+  padding:.5rem .4rem;
+  gap:.2rem;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+#mob-nav::-webkit-scrollbar{display:none}
+.mn-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:.35rem .5rem;border-radius:6px;cursor:pointer;
+  border:none;background:transparent;font-family:inherit;
+  flex-shrink:0;min-width:52px;transition:background .15s;
+}
+.mn-item.active{background:rgba(232,82,63,.2)}
+.mn-item.done .mn-dot{background:var(--green)}
+.mn-dot{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+  color:rgba(255,255,255,.4);
+  font-size:.6rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.mn-item.active .mn-dot{background:#e8523f;color:#fff}
+.mn-lbl{font-size:.52rem;color:rgba(255,255,255,.4);text-align:center;line-height:1.2;max-width:56px}
+.mn-item.active .mn-lbl,.mn-item.done .mn-lbl{color:rgba(255,255,255,.8)}
+@media print {
+  @page{size:A4;margin:10mm 12mm}
+  body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:9pt}
+  #formulario{display:none!important}
+  #pdf-doc{display:block!important}
+  .pb{page-break-before:always}
+  .nb{page-break-inside:avoid}
+  .capa-titulo{font-size:16pt;font-weight:700;text-align:center;border:2px solid #000;padding:10px;margin-bottom:0}
+  .capa-sub{font-size:13pt;font-weight:700;text-align:center;border:2px solid #000;border-top:none;padding:8px;margin-bottom:14px}
+  .capa-nome{font-size:14pt;font-weight:700;text-align:center;margin:8px 0 4px}
+  .capa-versao{font-size:9pt;text-align:center;margin-bottom:14px}
+  table.t-resp{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:14px}
+  table.t-resp td{padding:5px 8px;border:1px solid #000;vertical-align:top}
+  table.t-resp td.lbl{font-weight:700;background:#e8e8e8;width:110px}
+  .sec-bar{background:#000;color:#fff;font-weight:700;font-size:9.5pt;padding:5px 8px;margin:14px 0 6px}
+  .sec-sub{font-weight:700;font-size:9pt;margin:10px 0 5px;text-decoration:underline}
+  table.t{width:100%;border-collapse:collapse;font-size:8.5pt;margin-bottom:8px}
+  table.t th{background:#000;color:#fff;padding:5px 7px;text-align:center;font-size:8pt;border:1px solid #000}
+  table.t td{padding:5px 7px;border:1px solid #000;vertical-align:top}
+  table.t td.lbl{font-weight:700;background:#e8e8e8}
+  table.t td.c{text-align:center}
+  /* fluxogramas */
+  .fluxo-titulo{background:#0f2040;color:#fff;font-weight:700;font-size:8.5pt;
+    padding:7px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:0}
+  .fl-badge{background:#c0392b;font-size:7pt;font-weight:700;padding:2px 7px;
+    border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+  table.fluxo-tbl{width:100%;border-collapse:collapse;border:1px solid #7a8ea8;border-top:none}
+  table.fluxo-tbl td{border:1px solid #7a8ea8;vertical-align:top;padding:0}
+  .fl-key{background:#d0daea;font-weight:700;font-size:7.5pt;color:#0f2040;
+    padding:7px 9px;width:170px;vertical-align:middle;border-right:2px solid #7a8ea8;line-height:1.35}
+  .fl-key-fixed{background:#c4d2ea}
+  .fl-val{padding:7px 9px;font-size:8pt;vertical-align:top;line-height:1.55}
+  .fl-val-fixed{background:#f0f4fb}
+  .fl-item{display:inline-block;background:#eef2fb;border:1px solid #c0ccee;
+    border-radius:3px;padding:2px 7px;margin:2px 3px 2px 0;font-size:7.5pt;font-weight:500;color:#1a2a4a;vertical-align:top}
+  .fl-item-fixed{background:#dde6f7;border-color:#a0b4d8;font-weight:700;color:#0f2040}
+  .fl-arrow{text-align:center;font-size:12pt;color:#1e50a2;background:#f4f6fc;padding:2px;border-color:#c8d4e8}
+  .fl-info{margin-top:5px;background:#f0f4ff;border:1px solid #b8c8ee;border-radius:2px;
+    padding:5px 7px;font-size:7pt;line-height:1.55;color:#1a2a4a}
+  .fl-info strong{display:block;margin-bottom:2px;font-size:7pt;color:#0f2040}
+  .fl-enc{background:#e4f0e4;font-weight:700;font-size:8pt;padding:8px 10px;
+    color:#1a3a1a;border-top:2px solid #4a8a4a}
+  /* PRAI */
+  .prai-head{background:#1a3360;color:#fff;font-weight:700;font-size:8.5pt;
+    padding:5px 9px;margin-top:10px}
+  table.prai-tbl{width:100%;border-collapse:collapse;border:1px solid #7a8ea8;
+    border-top:none;margin-bottom:10px;font-size:8pt}
+  table.prai-tbl td{border:1px solid #7a8ea8;padding:5px 8px;vertical-align:top}
+  table.prai-tbl td.pk{background:#d0daea;font-weight:700;color:#0f2040;width:160px}
+  table.prai-tbl tr.fase td{background:#0f2040;color:#fff;font-weight:700;font-size:7.5pt}
+  /* assinatura */
+  .sign-row{display:flex;gap:20px;margin-top:12px;border-top:1px solid #ccc;padding-top:8px}
+  .sign-box{flex:1;border-top:1px solid #000;padding-top:4px;font-size:8pt}
+  .pfoot{position:fixed;bottom:6mm;left:12mm;right:12mm;border-top:1px solid #ccc;
+    padding-top:4px;font-size:7pt;color:#666;display:flex;justify-content:space-between}
+  /* mapas */
+  .mapa-pg{page-break-before:always;display:flex;flex-direction:column;min-height:257mm}
+  .mapa-titulo{font-size:11pt;font-weight:700;text-align:center;border:2px solid #000;
+    padding:7px;margin-bottom:12px}
+  .mapa-embed{width:100%;flex:1;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div id="formulario">
+  <div class="hdr">
+    <div style="display:flex;align-items:center;gap:.9rem">
+      <div class="hlogo">PL<em>EM</em></div>
+      <div class="htag">ANAC · RBAC 153</div>
+      <span style="color:rgba(255,255,255,.2);font-size:.72rem">Gerador — Rede VOA</span>
+    </div>
+    <div class="prow">
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+      <div class="ptxt" id="ptxt">1/8</div>
+    </div>
+  </div>
+  <div class="shell">
+    <nav class="sb" id="sb"></nav>
+    <main class="main" id="main"></main>
+  </div>
+  <nav id="mob-nav"></nav>
+</div>
+<div id="pdf-doc"></div>
+
+<script>
+/* ── CONSTANTES FIXAS ── */
+const ICARO={nome:'ICARO GATTOLINI MARTHO',funcao:'Responsável pela Resposta à Emergência Aeroportuária',tel:'(11) 96330-8273',email:'icaro.martho@redevoa.com.br'};
+const CCO={nome:'CENTRO DE CONTROLE OPERACIONAL',tel:'(11) 4040-7280'};
+const DETECTOR_FIXO='QUALQUER PESSOA QUE TENHA IDENTIFICADO A EMERGÊNCIA OU ÓRGÃO ATS CASO HOUVER';
+const ACIONADOR_FIXO=CCO.nome+' — TELEFONE '+CCO.tel;
+const INFO_ACIONADOR='1) TIPO DA OCORRÊNCIA\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a05) TIPO DE CARGA TRANSP.\n2) TIPO/MOD. E MAT. DA ANV\u00a0\u00a0\u00a0\u00a0\u00a0\u00a06) TEMPO ESTIMADO\n3) N\u00ba PASSAGEIROS A BORDO\u00a0\u00a0\u00a0\u00a0\u00a0\u00a07) CABECEIRA DE POUSO\n4) AUTONOMIA REMANESCENTE';
+const ENCERRAMENTO_FIXO='ENCAMINHAMENTO PARA A ARTESP DE NOTIFICAÇÃO DE OCORRÊNCIA';
+
+const STEPS=[
+  {l:'Identificação'},
+  {l:'Responsáveis'},
+  {l:'Rec. Internos'},
+  {l:'Rec. Externos'},
+  {l:'Empresas Aéreas'},
+  {l:'PRAI'},
+  {l:'Mapas'},
+  {l:'Gerar PDF'},
+];
+let step=0;
+
+const MAPAS={interno:{b64:null,nome:null},externo:{b64:null,nome:null}};
+
+const D={
+  nome:'',cidade:'',uf:'',oaci:'',operador:'',gestor:'',telGestor:'',versao:'',atualizado:'',
+  aprov:'',funcAprov:'',dtAprov:'',telAprov:'',emailAprov:'',
+  dtElab:'',local:'',dataAssin:'',
+  ri:[
+    {r:'ADMINISTRAÇÃO DO AERÓDROMO',resp:'',tel:'',canal:''},
+    {r:'CENTRO DE OPERAÇÕES DE EMERGÊNCIA (COE)',resp:CCO.nome,tel:CCO.tel,canal:'',fixo:true},
+    {r:'ÓRGÃO RESPONSÁVEL PELO ATS (SE EXISTIR)',resp:'',tel:'',canal:''},
+    {r:'SESCINC (SE EXISTIR)',resp:'',tel:'',canal:''},
+    {r:'POSTO MÉDICO / AMBULÂNCIAS',resp:'',tel:'',canal:''},
+    {r:'POSTO DE ABASTECIMENTO - PAA',resp:'',tel:'',canal:''},
+    {r:'OUTROS (IDENTIFICAR)',resp:'',tel:'',canal:''},
+  ],
+  re:[
+    {r:'CORPO DE BOMBEIROS URBANOS - CBM',tel:'',tempo:''},
+    {r:'SERVIÇO DE ATENDIMENTO MÉDICO DE URGÊNCIA - SAMU',tel:'',tempo:''},
+    {r:'POLÍCIA MILITAR - PM',tel:'',tempo:''},
+    {r:'POLÍCIA CIVIL',tel:'',tempo:''},
+    {r:'POLÍCIA FEDERAL - PF',tel:'',tempo:''},
+    {r:'POLÍCIA RODOVIÁRIA FEDERAL - PRF',tel:'',tempo:''},
+    {r:'INSTITUTO MÉDICO LEGAL - IML',tel:'',tempo:''},
+    {r:'DEFESA CIVIL',tel:'',tempo:''},
+    {r:'SERIPA (SOBREAVISO)',tel:'',tempo:''},
+    {r:'CNEN',tel:'',tempo:''},
+    {r:'ÓRGÃO AMBIENTAL',tel:'',tempo:''},
+    {r:'OUTROS (IDENTIFICAR)',tel:'',tempo:''},
+  ],
+  hosp:[{nome:'',amb:'',leitos:'',med:'',tel:'',tempo:''}],
+  emp:[{nome:'',resp:'',tel:''}],
+  /* PRAI */
+  praieq:[  /* equipamentos */
+    {equip:'',cap:'',detentor:'',telDet:'',local:'',tempo:''},
+  ],
+  /* 5.1 */
+  praiPrazo1:'12 horas',   /* ANV até cat 4 */
+  praiPrazo2:'24 horas',   /* ANV acima cat 4 */
+  /* 5.2 */
+  prai2Animais:'30 minutos',
+  prai2Comb:'1 hora',
+  prai2Obj:'2 horas',
+};
+
+/* ── helpers ── */
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function sv(k,v){
+  if(k.startsWith('ri.')){const[,i,f]=k.split('.');D.ri[+i][f]=v;return}
+  if(k.startsWith('re.')){const[,i,f]=k.split('.');D.re[+i][f]=v;return}
+  if(k.startsWith('ho.')){const[,i,f]=k.split('.');D.hosp[+i][f]=v;return}
+  if(k.startsWith('em.')){const[,i,f]=k.split('.');D.emp[+i][f]=v;return}
+  if(k.startsWith('pe.')){const[,i,f]=k.split('.');D.praieq[+i][f]=v;return}
+  D[k]=v;
+}
+function inp(k,ph,tp='text'){return `<input type="${tp}" value="${esc(D[k]||'')}" placeholder="${esc(ph)}" oninput="sv('${k}',this.value)">`;}
+function fxd(val){return `<div class="fval">${esc(val)}</div>`;}
+function fg(l,h,req=false){return `<div class="fg"><label>${esc(l)}${req?'<span class="req">*</span>':''}</label>${h}</div>`;}
+function nb(last=false){return `<div class="navr">${step>0?`<button class="btn bg" onclick="gt(${step-1})">← Anterior</button>`:'<div></div>'}${!last?`<button class="btn bp" onclick="gt(${step+1})">Próxima →</button>`:''}</div>`;}
+function gt(i){step=i;renderSB();updP();renderStep();}
+function renderSB(){
+  const html=STEPS.map((s,i)=>`<div class="ss ${i===step?'active':''} ${i<step?'done':''}" onclick="gt(${i})"><div class="sn">${i<step?'✓':i+1}</div><div class="sl">${s.l}</div></div>`).join('');
+  document.getElementById('sb').innerHTML=html;
+  const mob=document.getElementById('mob-nav');
+  if(mob){
+    mob.innerHTML=STEPS.map((s,i)=>`<button class="mn-item ${i===step?'active':''} ${i<step?'done':''}" onclick="gt(${i})"><div class="mn-dot">${i<step?'✓':i+1}</div><div class="mn-lbl">${s.l}</div></button>`).join('');
+    setTimeout(()=>{const a=mob.querySelector('.active');if(a)a.scrollIntoView({inline:'center',behavior:'smooth'});},50);
+  }
+}
+function updP(){document.getElementById('pfill').style.width=((step+1)/STEPS.length*100)+'%';document.getElementById('ptxt').textContent=`${step+1}/${STEPS.length}`;}
+function renderStep(){const m=document.getElementById('main');m.className='main fa';m.innerHTML=[s0,s1,s2,s3,s4,s5prai,s6mapas,s7][step]();}
+
+/* upload */
+function lerPDF(key,inputEl){
+  const file=inputEl.files[0];
+  if(!file)return;
+  if(file.type!=='application/pdf'){alert('Por favor selecione um arquivo PDF.');inputEl.value='';return;}
+  if(file.size>20*1024*1024){alert('Arquivo muito grande. Máximo: 20 MB.');inputEl.value='';return;}
+  const r=new FileReader();
+  r.onload=e=>{MAPAS[key].b64=e.target.result;MAPAS[key].nome=file.name;renderStep();};
+  r.readAsDataURL(file);
+}
+function removerMapa(key){MAPAS[key].b64=null;MAPAS[key].nome=null;renderStep();}
+function uploadCard(key,titulo,desc){
+  const m=MAPAS[key];
+  if(m.b64)return `<div class="upload-ok">
+    <div class="upload-ok-icon">📄</div>
+    <div><div class="upload-ok-name">${esc(m.nome)}</div>
+    <div class="upload-ok-sub">✓ PDF carregado — será incluído no documento final</div></div>
+    <button class="btn bg bs upload-rm" onclick="removerMapa('${key}')">✕ Remover</button>
+  </div>`;
+  return `<div class="upload-zone" onclick="document.getElementById('up-${key}').click()">
+    <input type="file" id="up-${key}" accept="application/pdf" onchange="lerPDF('${key}',this)" onclick="event.stopPropagation()">
+    <span class="upload-icon">🗺️</span>
+    <div class="upload-lbl">${esc(titulo)}</div>
+    <div class="upload-sub">${esc(desc)}<br><strong>Clique para selecionar · somente PDF · máx. 20 MB</strong></div>
+  </div>`;
+}
+
+/* ══ ETAPAS ══ */
+function s0(){return `
+  <div class="ey">Etapa 1 / 8</div><div class="st">Identificação do Aeródromo</div>
+  <div class="sd">Dados da capa e Seção 1 do PLEM.</div>
+  <div class="card"><div class="cl">Dados do Aeródromo</div>
+    <div class="g g2">
+      ${fg('Nome do Aeródromo (AD)',inp('nome','Ex: AEROPORTO MUNICIPAL DA GTRE'),true)}
+      ${fg('Nome do Operador',inp('operador','Ex: REDE VOA AEROPORTOS'),true)}
+      ${fg('Cidade',inp('cidade','Ex: Sobralândia'),true)}
+      ${fg('UF',inp('uf','Ex: SP'))}
+      ${fg('Código OACI',inp('oaci','Ex: SLSB'),true)}
+      ${fg('Nome do Gestor do AD (RBAC 153.23)',inp('gestor','Ex: Nome do Gestor'),true)}
+      ${fg('Tel. Contato do Gestor',inp('telGestor','Ex: (11) 3000-0000'))}
+      <div></div>
+      ${fg('Versão Inicial',inp('versao','Ex: Janeiro/2026'))}
+      ${fg('Atualizado em',inp('atualizado','Ex: Março/2026'))}
+    </div>
+  </div>${nb()}`;}
+
+function s1(){return `
+  <div class="ey">Etapa 2 / 8</div><div class="st">Responsáveis pelo PLEM</div>
+  <div class="sd">Elaborador sempre fixo (Icaro). Preencha os dados do aprovador.</div>
+  <div class="card card-fixed">
+    <div class="cl cl-fixed">Elaborado por <span class="badge-fixo">FIXO</span></div>
+    <div class="g g2">
+      ${fg('Nome',fxd(ICARO.nome))}
+      ${fg('Função',fxd(ICARO.funcao))}
+      ${fg('Tel. Contato',fxd(ICARO.tel))}
+      ${fg('E-mail',fxd(ICARO.email))}
+      <div class="s2">${fg('Data de Elaboração',inp('dtElab','Ex: 10/01/2026'))}</div>
+    </div>
+  </div>
+  <div class="card"><div class="cl">Aprovado por</div>
+    <div class="g g2">
+      ${fg('Nome',inp('aprov','Ex: Nome do Diretor'),true)}
+      ${fg('Função',inp('funcAprov','Ex: Diretor de Operações'))}
+      ${fg('Data',inp('dtAprov','Ex: 15/01/2026'))}
+      ${fg('Tel. Contato',inp('telAprov','Ex: (11) 99999-9999'))}
+      <div class="s2">${fg('E-mail',inp('emailAprov','Ex: aprovador@aeroporto.com.br','email'))}</div>
+    </div>
+  </div>
+  <div class="card"><div class="cl">Local e Data de Assinatura</div>
+    <div class="g g2">
+      ${fg('Local',inp('local','Ex: São Paulo'))}
+      ${fg('Data',inp('dataAssin','Ex: 15/01/2026'))}
+    </div>
+  </div>${nb()}`;}
+
+function s2(){
+  return `<div class="ey">Etapa 3 / 8</div><div class="st">Recursos Internos</div>
+  <div class="sd">Seção 2.1 — O COE está preenchido com os dados fixos do Centro de Controle Operacional.</div>`+
+  D.ri.map((r,idx)=>`<div class="card ${r.fixo?'card-fixed':''}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <div class="cl ${r.fixo?'cl-fixed':''}" style="margin:0;flex:1">${esc(r.r)}${r.fixo?` <span class="badge-fixo">FIXO</span>`:''}</div>
+      ${idx>=7&&!r.fixo?`<button class="btn bg bs" onclick="D.ri.splice(${idx},1);renderStep()" style="margin-left:.5rem">✕</button>`:''}
+    </div>
+    <div class="g g3">
+      ${fg('Nome do Responsável',r.fixo?fxd(r.resp):`<input type="text" value="${esc(r.resp)}" placeholder="Nome" oninput="D.ri[${idx}].resp=this.value">`)}
+      ${fg('Telefone',r.fixo?fxd(r.tel):`<input type="tel" value="${esc(r.tel)}" placeholder="(XX) XXXX-XXXX" oninput="D.ri[${idx}].tel=this.value">`)}
+      ${fg('Canal de Rádio',r.fixo?fxd('—'):`<input type="text" value="${esc(r.canal)}" placeholder="Ex: CANAL 5 UHF" oninput="D.ri[${idx}].canal=this.value">`)}
+    </div></div>`).join('')+
+  `<button class="addb" onclick="D.ri.push({r:'OUTROS',resp:'',tel:'',canal:''});renderStep()">+ Adicionar recurso interno</button>${nb()}`;}
+
+function s3(){
+  return `<div class="ey">Etapa 4 / 8</div><div class="st">Recursos Externos</div>
+  <div class="sd">Seções 2.3 e 2.4.</div>
+  <div class="info-box"><strong>ℹ️ Integração automática com os Fluxogramas</strong>
+    <strong>Bombeiros</strong> e <strong>SAMU</strong> → Deslocamento imediato.<br>
+    <strong>SERIPA</strong> e <strong>Polícia Federal</strong> → Sobreaviso.<br>
+    <strong>Aprovador</strong> (Etapa 2) → "Após o acionamento comunicar".
+  </div>
+  <div class="card"><div class="cl">Seção 2.3 — Recursos Externos</div>
+  <div class="g" style="gap:.55rem">`+
+  D.re.map((r,idx)=>`<div style="display:grid;grid-template-columns:${idx>=11?'1fr ':''} 1fr 1fr;gap:.6rem;align-items:end;
+    padding:.55rem .65rem;background:#f7f6f2;border-radius:4px;border:1px solid var(--border)">
+    ${idx>=11?fg('Nome',`<input type="text" value="${esc(r.r)}" placeholder="Órgão" oninput="D.re[${idx}].r=this.value">`)
+      :`<div style="font-size:.73rem;font-weight:700;color:var(--navy);align-self:center">${esc(r.r)}</div>`}
+    ${fg('Telefone',`<input type="tel" value="${esc(r.tel)}" placeholder="(XX) XXXX-XXXX" oninput="D.re[${idx}].tel=this.value">`)}
+    <div style="display:flex;align-items:flex-end;gap:.4rem">
+      ${fg('T. Resposta',`<input type="text" value="${esc(r.tempo)}" placeholder="Ex: 10 MIN" oninput="D.re[${idx}].tempo=this.value">`)}
+      ${idx>=11?`<button class="btn bg bs" onclick="D.re.splice(${idx},1);renderStep()" style="flex-shrink:0;margin-bottom:1px">✕</button>`:''}
+    </div></div>`).join('')+
+  `</div></div>
+  <button class="addb" onclick="D.re.push({r:'',tel:'',tempo:''});renderStep()">+ Adicionar órgão externo</button>
+  <div style="margin-top:1.2rem"></div>
+  <div class="card"><div class="cl">Seção 2.4 — Rede Médico-Hospitalar</div>`+
+  D.hosp.map((h,idx)=>`<div style="padding:.6rem .5rem;background:#f7f6f2;border:1px solid var(--border);border-radius:4px;margin-bottom:.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+      <span style="font-size:.7rem;font-weight:700;color:var(--navy)">Hospital / Unidade ${idx+1}</span>
+      ${D.hosp.length>1?`<button class="btn bg bs" onclick="D.hosp.splice(${idx},1);renderStep()">✕</button>`:''}
+    </div>
+    <div class="g g3">
+      <div class="s3">${fg('Nome da Unidade',`<input type="text" value="${esc(h.nome)}" placeholder="Ex: Hospital Municipal" oninput="D.hosp[${idx}].nome=this.value">`)}</div>
+      ${fg('Nº Ambulâncias',`<input type="text" value="${esc(h.amb)}" placeholder="02" oninput="D.hosp[${idx}].amb=this.value">`)}
+      ${fg('Nº Leitos',`<input type="text" value="${esc(h.leitos)}" placeholder="15" oninput="D.hosp[${idx}].leitos=this.value">`)}
+      ${fg('Nº Médicos',`<input type="text" value="${esc(h.med)}" placeholder="05" oninput="D.hosp[${idx}].med=this.value">`)}
+      ${fg('Telefone',`<input type="tel" value="${esc(h.tel)}" placeholder="(XX) XXXX-XXXX" oninput="D.hosp[${idx}].tel=this.value">`)}
+      ${fg('Tempo-Resposta',`<input type="text" value="${esc(h.tempo)}" placeholder="10 MIN" oninput="D.hosp[${idx}].tempo=this.value">`)}
+    </div></div>`).join('')+
+  `<button class="addb" onclick="D.hosp.push({nome:'',amb:'',leitos:'',med:'',tel:'',tempo:''});renderStep()">+ Adicionar hospital</button>
+  </div>${nb()}`;}
+
+function s4(){
+  return `<div class="ey">Etapa 5 / 8</div><div class="st">Empresas Aéreas</div>
+  <div class="sd">Seção 2.2 — Empresas que operam no aeródromo.</div>
+  <div class="card"><div class="cl">Empresas Aéreas</div>`+
+  D.emp.map((e,idx)=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;align-items:end;
+    padding:.55rem .65rem;background:#f7f6f2;border:1px solid var(--border);border-radius:4px;margin-bottom:.4rem">
+    ${fg('Nome da Empresa',`<input type="text" value="${esc(e.nome)}" placeholder="Ex: AZUL LINHAS AÉREAS" oninput="D.emp[${idx}].nome=this.value">`)}
+    ${fg('Nome do Responsável',`<input type="text" value="${esc(e.resp)}" placeholder="Ex: Nome do responsável" oninput="D.emp[${idx}].resp=this.value">`)}
+    <div style="display:flex;align-items:flex-end;gap:.4rem">
+      ${fg('Telefone',`<input type="tel" value="${esc(e.tel)}" placeholder="(XX) XXXX-XXXX" oninput="D.emp[${idx}].tel=this.value">`)}
+      ${D.emp.length>1?`<button class="btn bg bs" onclick="D.emp.splice(${idx},1);renderStep()" style="flex-shrink:0;margin-bottom:1px">✕</button>`:''}
+    </div></div>`).join('')+
+  `</div><button class="addb" onclick="D.emp.push({nome:'',resp:'',tel:''});renderStep()">+ Adicionar empresa aérea</button>${nb()}`;}
+
+/* helper — pega nome+tel da Administração do Aeródromo (ri[0]) */
+function adminAD(){
+  const a=D.ri[0];
+  const partes=[a.resp,a.tel].filter(Boolean);
+  return partes.length ? partes.join(' · ') : '(preencha Administração do Aeródromo na Etapa 3)';
+}
+
+/* ── ETAPA 6: PRAI ── */
+function s5prai(){
+  return `
+  <div class="ey">Etapa 6 / 8</div>
+  <div class="st">PRAI — Remoção de Aeronaves e Desinterdição</div>
+  <div class="sd">Seção 5 — Procedimento de Remoção de Aeronaves Inoperantes e Desinterdição de Pista.</div>
+
+  <!-- Equipamentos -->
+  <div class="card">
+    <div class="cl">Equipamentos Disponíveis (internos e externos)</div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.85rem">Lista de equipamentos utilizados na remoção de aeronaves inoperantes.</p>
+    ${D.praieq.map((e,idx)=>`
+      <div class="prai-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr auto">
+        ${fg('Equipamento',`<input type="text" value="${esc(e.equip)}" placeholder="Ex: Caminhão guincho" oninput="D.praieq[${idx}].equip=this.value">`)}
+        ${fg('Capacidade',`<input type="text" value="${esc(e.cap)}" placeholder="Ex: 10 ton" oninput="D.praieq[${idx}].cap=this.value">`)}
+        ${fg('Detentor / Empresa',`<input type="text" value="${esc(e.detentor)}" placeholder="Ex: Prefeitura Municipal" oninput="D.praieq[${idx}].detentor=this.value">`)}
+        ${fg('Tel. Detentor',`<input type="tel" value="${esc(e.telDet)}" placeholder="(XX) XXXX-XXXX" oninput="D.praieq[${idx}].telDet=this.value">`)}
+        ${fg('Localização',`<input type="text" value="${esc(e.local)}" placeholder="Ex: Pátio Norte" oninput="D.praieq[${idx}].local=this.value">`)}
+        <div style="display:flex;align-items:flex-end;gap:.4rem">
+          ${fg('Tempo-Resp.',`<input type="text" value="${esc(e.tempo)}" placeholder="Ex: 30 MIN" oninput="D.praieq[${idx}].tempo=this.value">`)}
+          ${D.praieq.length>1?`<button class="btn bg bs" onclick="D.praieq.splice(${idx},1);renderStep()" style="flex-shrink:0;margin-bottom:1px">✕</button>`:''}
+        </div>
+      </div>`).join('')}
+    <button class="addb" onclick="D.praieq.push({equip:'',cap:'',detentor:'',telDet:'',local:'',tempo:''});renderStep()">+ Adicionar equipamento</button>
+  </div>
+
+  <!-- 5.1 Remoção com aeronaves -->
+  <div class="card">
+    <div class="cl">5.1 — Remoção de Aeronaves Inoperantes e Desinterdição de Pista</div>
+
+    <div class="info-box" style="margin-bottom:.85rem">
+      <strong>✈️ Acionador / Responsável pelo PRAI</strong>
+      Preenchido automaticamente com a <strong>Administração do Aeródromo</strong> (Etapa 3):<br>
+      <span style="font-size:.82rem;font-weight:700;color:#0f2040">${adminAD()}</span>
+    </div>
+
+    <div style="font-size:.7rem;font-weight:700;color:var(--navy);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em">Prazos estimados para desinterdição:</div>
+    <div class="g g2">
+      ${fg('ANV até Categoria 4',`<input type="text" value="${esc(D.praiPrazo1)}" placeholder="Ex: 12 horas" oninput="sv('praiPrazo1',this.value)">` )}
+      ${fg('ANV acima de Categoria 4',`<input type="text" value="${esc(D.praiPrazo2)}" placeholder="Ex: 24 horas" oninput="sv('praiPrazo2',this.value)">` )}
+    </div>
+  </div>
+
+  <!-- 5.2 Desinterdição sem aeronaves -->
+  <div class="card">
+    <div class="cl">5.2 — Desinterdição de Pista — Casos sem Aeronaves</div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.85rem">Situações: animais na pista, derramamento de combustível, pane em veículos/equipamentos, objetos.</p>
+
+    <div class="info-box" style="margin-bottom:.85rem">
+      <strong>✈️ Acionador / Responsável</strong>
+      Preenchido automaticamente com a <strong>Administração do Aeródromo</strong> (Etapa 3):<br>
+      <span style="font-size:.82rem;font-weight:700;color:#0f2040">${adminAD()}</span>
+    </div>
+
+    <div style="font-size:.7rem;font-weight:700;color:var(--navy);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em">Prazos estimados por tipo de ocorrência:</div>
+    <div class="g g3">
+      ${fg('Animais na pista / táxi / pátio',`<input type="text" value="${esc(D.prai2Animais)}" placeholder="Ex: 30 minutos" oninput="sv('prai2Animais',this.value)">` )}
+      ${fg('Derramamento de combustível',`<input type="text" value="${esc(D.prai2Comb)}" placeholder="Ex: 1 hora" oninput="sv('prai2Comb',this.value)">` )}
+      ${fg('Pane em veículo / objeto &lt; 5 ton.',`<input type="text" value="${esc(D.prai2Obj)}" placeholder="Ex: 2 horas" oninput="sv('prai2Obj',this.value)">` )}
+    </div>
+  </div>
+  ${nb()}`;
+}
+
+/* ── ETAPA 7: MAPAS ── */
+function s6mapas(){return `
+  <div class="ey">Etapa 7 / 8</div>
+  <div class="st">Mapas de Grade</div>
+  <div class="sd">Seção 6 — Faça o upload dos mapas em PDF. Eles serão incluídos como páginas finais do documento.</div>
+  <div class="card">
+    <div class="cl">6.1 — Mapa de Grade Interno</div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.85rem">Mapa do sítio aeroportuário com grade de coordenadas.</p>
+    ${uploadCard('interno','Selecione o PDF do Mapa Interno','Planta do aeródromo com grade de coordenadas')}
+  </div>
+  <div class="card">
+    <div class="cl">6.2 — Mapa de Grade Externo</div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.85rem">Mapa com raio de 8 km ao redor do aeródromo com grade de coordenadas.</p>
+    ${uploadCard('externo','Selecione o PDF do Mapa Externo','Mapa regional com raio de 8 km e grade de coordenadas')}
+  </div>
+  <div class="hint">💡 Os mapas são <strong>opcionais</strong>. Se não forem enviados, as páginas correspondentes serão omitidas do documento final.</div>
+  ${nb()}`;}
+
+/* ── ETAPA 8: REVISAR ── */
+function s7(){
+  const ok=D.nome&&D.aprov;
+  const bom=D.re.find(r=>r.r.includes('BOMBEIROS'));
+  const sam=D.re.find(r=>r.r.includes('SAMU'));
+  const ser=D.re.find(r=>r.r.includes('SERIPA'));
+  const pf =D.re.find(r=>r.r.includes('FEDERAL - PF'));
+  return `<div class="ey">Etapa 8 / 8</div><div class="st">Revisar e Gerar PDF</div>
+  <div class="sd">Confira o resumo e clique em Gerar PDF.</div>
+  <div class="hint"><strong>Como salvar como PDF:</strong> Clique em "Gerar PDF" → selecione <strong>"Salvar como PDF"</strong> como impressora → clique Salvar.</div>
+  <div class="card"><div class="cl">Resumo</div>
+    <table class="rtbl">
+      <tr><th>Campo</th><th>Valor</th><th>Status</th></tr>
+      <tr><td>Nome do Aeródromo</td><td>${esc(D.nome)||'—'}</td><td><span class="${D.nome?'tok':'twrn'}">${D.nome?'OK':'Pendente'}</span></td></tr>
+      <tr><td>Código OACI</td><td>${esc(D.oaci)||'—'}</td><td><span class="${D.oaci?'tok':'twrn'}">${D.oaci?'OK':'—'}</span></td></tr>
+      <tr><td>Elaborado por</td><td>${ICARO.nome}</td><td><span class="tok">FIXO</span></td></tr>
+      <tr><td>Aprovado por</td><td>${esc(D.aprov)||'—'}</td><td><span class="${D.aprov?'tok':'twrn'}">${D.aprov?'OK':'Pendente'}</span></td></tr>
+      <tr><td>COE / Acionador</td><td>${CCO.nome} · ${CCO.tel}</td><td><span class="tok">FIXO</span></td></tr>
+      <tr><td>Bombeiros</td><td>${esc(bom?.tel)||'—'}</td><td><span class="${bom?.tel?'tok':'twrn'}">${bom?.tel?'OK':'Sem tel.'}</span></td></tr>
+      <tr><td>SAMU</td><td>${esc(sam?.tel)||'—'}</td><td><span class="${sam?.tel?'tok':'twrn'}">${sam?.tel?'OK':'Sem tel.'}</span></td></tr>
+      <tr><td>SERIPA</td><td>${esc(ser?.tel)||'—'}</td><td><span class="${ser?.tel?'tok':'twrn'}">${ser?.tel?'OK':'Sem tel.'}</span></td></tr>
+      <tr><td>Pol. Federal</td><td>${esc(pf?.tel)||'—'}</td><td><span class="${pf?.tel?'tok':'twrn'}">${pf?.tel?'OK':'Sem tel.'}</span></td></tr>
+      <tr><td>PRAI — Acionador (5.1 e 5.2)</td><td>${esc(adminAD())}</td><td><span class="${D.ri[0].resp?'tok':'twrn'}">${D.ri[0].resp?'OK':'Preencha Etapa 3'}</span></td></tr>
+      <tr><td>Equipamentos PRAI</td><td>${D.praieq.length} cadastrado(s)</td><td><span class="tok">OK</span></td></tr>
+      <tr><td>Mapa Interno</td><td>${MAPAS.interno.nome?esc(MAPAS.interno.nome):'Não enviado'}</td><td><span class="${MAPAS.interno.b64?'tok':'twrn'}">${MAPAS.interno.b64?'Carregado':'Opcional'}</span></td></tr>
+      <tr><td>Mapa Externo</td><td>${MAPAS.externo.nome?esc(MAPAS.externo.nome):'Não enviado'}</td><td><span class="${MAPAS.externo.b64?'tok':'twrn'}">${MAPAS.externo.b64?'Carregado':'Opcional'}</span></td></tr>
+    </table>
+  </div>
+  ${!ok?`<div style="padding:.75rem 1rem;background:#fff5f5;border:1.5px solid #fcc;border-radius:5px;color:#962d22;font-size:.78rem;margin-bottom:.8rem">
+    ⚠️ Preencha os campos obrigatórios: <strong>Nome do Aeródromo</strong> e <strong>Aprovado por</strong>.
+  </div>`:''}
+  <div style="display:flex;gap:.8rem">
+    <button class="btn bg" onclick="gt(0)">← Revisar</button>
+    <button class="btn br bl" onclick="gerarPDF()" ${!ok?'disabled':''}>🖨 Gerar PDF</button>
+  </div>${nb(true)}`;}
+
+/* ══ PDF ══ */
+function fItem(txt,fixed=false){
+  if(!txt)return '<span style="color:#999">—</span>';
+  return `<span class="fl-item${fixed?' fl-item-fixed':''}">${esc(txt)}</span>`;
+}
+
+function renderFluxo(badge,titulo,hasInfo){
+  const bom=D.re.find(r=>r.r.includes('BOMBEIROS'));
+  const sam=D.re.find(r=>r.r.includes('SAMU'));
+  const ser=D.re.find(r=>r.r.includes('SERIPA'));
+  const pf =D.re.find(r=>r.r.includes('FEDERAL - PF'));
+  const imediatos=[
+    bom?`${bom.r}${bom.tel?' · '+bom.tel:''}${bom.tempo?' ('+bom.tempo+')':''}`:null,
+    sam?`${sam.r}${sam.tel?' · '+sam.tel:''}${sam.tempo?' ('+sam.tempo+')':''}`:null,
+  ].filter(Boolean);
+  const sobreaviso=[
+    ser?`${ser.r}${ser.tel?' · '+ser.tel:''}`:null,
+    pf ?`${pf.r}${pf.tel?' · '+pf.tel:''}`:null,
+  ].filter(Boolean);
+  const comunicar=D.aprov?[`${D.aprov}${D.funcAprov?' — '+D.funcAprov:''}${D.telAprov?' · '+D.telAprov:''}`]:[];
+  return `<div class="nb" style="margin-bottom:16px">
+    <div class="fluxo-titulo"><span class="fl-badge">${badge}</span>FLUXOGRAMA – ${titulo}</div>
+    <table class="fluxo-tbl">
+      <tr><td class="fl-key fl-key-fixed">DETECTOR DA EMERGÊNCIA</td><td class="fl-val fl-val-fixed">${fItem(DETECTOR_FIXO,true)}</td></tr>
+      <tr><td colspan="2" class="fl-arrow">▼</td></tr>
+      <tr><td class="fl-key fl-key-fixed">ACIONADOR DOS RECURSOS</td>
+        <td class="fl-val fl-val-fixed">${fItem(ACIONADOR_FIXO,true)}
+          ${hasInfo?`<div class="fl-info"><strong>INFORMAÇÕES QUE O ACIONADOR DEVE POSSUIR:</strong>${esc(INFO_ACIONADOR).replace(/\n/g,'<br>')}</div>`:''}
+        </td></tr>
+      <tr><td colspan="2" class="fl-arrow">▼</td></tr>
+      <tr><td class="fl-key">RECURSOS QUE DEVEM SE DESLOCAR IMEDIATAMENTE PARA O AERÓDROMO</td>
+        <td class="fl-val">${imediatos.length?imediatos.map(i=>fItem(i)).join(' '):'<span style="color:#999">—</span>'}</td></tr>
+      <tr><td colspan="2" class="fl-arrow">▼</td></tr>
+      <tr><td class="fl-key">RECURSOS QUE DEVEM ESTAR DE SOBREAVISO</td>
+        <td class="fl-val">${sobreaviso.length?sobreaviso.map(i=>fItem(i)).join(' '):'<span style="color:#999">—</span>'}</td></tr>
+      <tr><td colspan="2" class="fl-arrow">▼</td></tr>
+      <tr><td class="fl-key">APÓS O ACIONAMENTO COMUNICAR:</td>
+        <td class="fl-val">${comunicar.length?comunicar.map(i=>fItem(i)).join(' '):'<span style="color:#999">—</span>'}</td></tr>
+      <tr><td colspan="2" class="fl-arrow">▼</td></tr>
+      <tr><td colspan="2" class="fl-enc">ENCERRAMENTO DA EMERGÊNCIA: ${esc(ENCERRAMENTO_FIXO)}</td></tr>
+    </table>
+  </div>`;}
+
+function renderPRAI(){
+  return `
+  <div class="sec-bar pb">5. PROCEDIMENTO DE REMOÇÃO DE AERONAVES INOPERANTES E DESINTERDIÇÃO DE PISTA (PRAI)</div>
+  <p style="font-size:8.5pt;margin-bottom:7px">Lista de equipamentos internos e externos ao aeródromo:</p>
+  <table class="t">
+    <tr>
+      <th style="width:22%">EQUIPAMENTO</th>
+      <th style="width:12%">CAPACIDADE</th>
+      <th style="width:22%">DETENTOR / TEL.</th>
+      <th style="width:22%">LOCALIZAÇÃO</th>
+      <th>TEMPO-RESP.</th>
+    </tr>
+    ${D.praieq.map(e=>`<tr>
+      <td class="lbl">${esc(e.equip)||'—'}</td>
+      <td class="c">${esc(e.cap)||'—'}</td>
+      <td>${esc(e.detentor)||'—'}${e.telDet?' · '+esc(e.telDet):''}</td>
+      <td>${esc(e.local)||'—'}</td>
+      <td class="c">${esc(e.tempo)||'—'}</td>
+    </tr>`).join('')}
+  </table>
+
+  <div class="prai-head">5.1 – REMOÇÃO DE AERONAVES INOPERANTES E DESINTERDIÇÃO DE PISTA</div>
+  <table class="prai-tbl">
+    <tr class="fase"><td colspan="2">FASE PRELIMINAR AO PRAI</td></tr>
+    <tr><td class="pk">Liberação SIPAER</td><td>Liberação formal por parte do SIPAER (CENIPA/SERIPA) — conforme NSCA 3-13, quando aplicável</td></tr>
+    <tr><td class="pk">NOTAM</td><td>Solicitar publicação de NOTAM, se necessário</td></tr>
+    <tr><td class="pk">Estimativa de tempo</td><td>O operador do aeródromo deve estimar o tempo total da operação antes de iniciar</td></tr>
+    <tr class="fase"><td colspan="2">ACIONADOR DOS RECURSOS</td></tr>
+    <tr><td class="pk">Responsável</td><td>${esc(adminAD())}<br><span style="font-size:7.5pt;color:#555">(O operador do aeródromo deve realizar a remoção caso o operador da aeronave não execute — Art. 91 do CBA)</span></td></tr>
+    <tr class="fase"><td colspan="2">REMOÇÃO E DESINTERDIÇÃO</td></tr>
+    <tr><td class="pk">Procedimento</td><td>Conforme complexidade da operação: <strong>02 a 24 horas</strong></td></tr>
+    <tr class="fase"><td colspan="2">PRAZOS ESTIMADOS</td></tr>
+    <tr><td class="pk">ANV até Categoria 4</td><td><strong>${esc(D.praiPrazo1)||'—'}</strong></td></tr>
+    <tr><td class="pk">ANV acima de Categoria 4</td><td><strong>${esc(D.praiPrazo2)||'—'}</strong></td></tr>
+    <tr class="fase"><td colspan="2">ENCERRAMENTO</td></tr>
+    <tr><td class="pk">Encerramento</td><td>Encerrar o atendimento, revisar o PLEM/PRAI e solicitar cancelamento do NOTAM</td></tr>
+  </table>
+
+  <div class="prai-head" style="margin-top:8px">5.2 – DESINTERDIÇÃO DE PISTA — CASOS QUE NÃO ENVOLVEM AERONAVES</div>
+  <table class="prai-tbl">
+    <tr class="fase"><td colspan="2">SITUAÇÕES COBERTAS</td></tr>
+    <tr><td class="pk">Ocorrências</td><td>1) Animais na pista, táxi ou pátio &nbsp;|&nbsp; 2) Derramamento de combustível &nbsp;|&nbsp; 3) Pane em veículos ou equipamentos &nbsp;|&nbsp; 4) Objetos na pista</td></tr>
+    <tr class="fase"><td colspan="2">ACIONADOR</td></tr>
+    <tr><td class="pk">Responsável</td><td>${esc(adminAD())}</td></tr>
+    <tr class="fase"><td colspan="2">PRAZOS ESTIMADOS</td></tr>
+    <tr><td class="pk">Animais na pista / táxi / pátio</td><td><strong>${esc(D.prai2Animais)||'—'}</strong></td></tr>
+    <tr><td class="pk">Derramamento de combustível</td><td><strong>${esc(D.prai2Comb)||'—'}</strong></td></tr>
+    <tr><td class="pk">Pane em veículo / objeto &lt; 5 ton.</td><td><strong>${esc(D.prai2Obj)||'—'}</strong></td></tr>
+  </table>`;
+}
+
+function mapaPage(key,sec,titulo){
+  const m=MAPAS[key];
+  if(!m.b64)return '';
+  return `<div class="mapa-pg pb">
+    <div class="sec-bar">6. MAPAS DE GRADE</div>
+    <div class="mapa-titulo">${sec} — ${titulo}</div>
+    <iframe class="mapa-embed" src="${m.b64}" frameborder="0"></iframe>
+    <div class="pfoot">
+      <span>PLEM Simplificado – ${esc(D.nome)||'Aeródromo'} | OACI: ${esc(D.oaci)||'—'} | ${esc(D.operador)||'—'}</span>
+      <span>Gerado em: ${new Date().toLocaleDateString('pt-BR')}</span>
+    </div>
+  </div>`;}
+
+function gerarPDF(){
+  document.getElementById('pdf-doc').innerHTML=`
+  <div class="capa-titulo">PLANO DE EMERGÊNCIA EM AERÓDROMO (PLEM)</div>
+  <div class="capa-sub">SIMPLIFICADO</div>
+  <div class="capa-nome">${esc(D.nome)||'AERÓDROMO'}</div>
+  <div class="capa-versao">${D.versao?'VERSÃO INICIAL: '+esc(D.versao):''}${D.versao&&D.atualizado?' &nbsp;|&nbsp; ':''}${D.atualizado?'ATUALIZADO EM: '+esc(D.atualizado):''}</div>
+
+  <table class="t-resp">
+    <tr><td class="lbl">Elaborado por:</td><td>${ICARO.nome}</td><td class="lbl">Aprovado por:</td><td>${esc(D.aprov)||'—'}</td></tr>
+    <tr><td class="lbl">Função:</td><td>${ICARO.funcao}</td><td class="lbl">Função:</td><td>${esc(D.funcAprov)||'—'}</td></tr>
+    <tr><td class="lbl">Data:</td><td>${esc(D.dtElab)||'—'}</td><td class="lbl">Data:</td><td>${esc(D.dtAprov)||'—'}</td></tr>
+    <tr><td class="lbl">Tel. Contato:</td><td>${ICARO.tel}</td><td class="lbl">Tel. Contato:</td><td>${esc(D.telAprov)||'—'}</td></tr>
+    <tr><td class="lbl">E-mail:</td><td>${ICARO.email}</td><td class="lbl">E-mail:</td><td>${esc(D.emailAprov)||'—'}</td></tr>
+  </table>
+
+  <div class="sec-bar">PLANO DE EMERGÊNCIA EM AERÓDROMO (PLEM) - SIMPLIFICADO &nbsp;&nbsp; 1. IDENTIFICAÇÃO</div>
+  <table class="t">
+    <tr><th>AERÓDROMO (AD)</th><th>CIDADE</th><th>UF</th><th>CÓDIGO OACI</th></tr>
+    <tr><td>${esc(D.nome)||'—'}</td><td>${esc(D.cidade)||'—'}</td><td class="c">${esc(D.uf)||'—'}</td><td class="c">${esc(D.oaci)||'—'}</td></tr>
+    <tr><th colspan="2">NOME DO OPERADOR DO AERÓDROMO</th><th>NOME DO GESTOR DO AD (RBAC 153.23)</th><th>TEL. CONTATO (GESTOR)</th></tr>
+    <tr><td colspan="2">${esc(D.operador)||'—'}</td><td>${esc(D.gestor)||'—'}</td><td>${esc(D.telGestor)||'—'}</td></tr>
+  </table>
+
+  <div class="sec-bar">2. ÓRGÃOS ENVOLVIDOS, DIRETA OU INDIRETAMENTE, NO ATENDIMENTO À EMERGÊNCIA AEROPORTUÁRIA</div>
+  <div class="sec-sub">2.1. RECURSOS INTERNOS:</div>
+  <table class="t">
+    <tr><th style="width:40%">RECURSO</th><th style="width:35%">NOME DO RESPONSÁVEL</th><th>TELEFONE DE CONTATO</th></tr>
+    ${D.ri.map(r=>`<tr><td class="lbl">${esc(r.r)}</td><td>${esc(r.resp)||'—'}</td><td>${esc([r.tel,r.canal].filter(Boolean).join(' / '))||'—'}</td></tr>`).join('')}
+  </table>
+
+  <div class="sec-sub">2.2. EMPRESAS AÉREAS QUE OPERAM NO AERÓDROMO:</div>
+  <table class="t">
+    <tr><th>NOME DA EMPRESA</th><th>NOME DO RESPONSÁVEL</th><th>TELEFONE DE CONTATO</th></tr>
+    ${D.emp.map(e=>`<tr><td class="lbl">${esc(e.nome)||'—'}</td><td>${esc(e.resp)||'—'}</td><td>${esc(e.tel)||'—'}</td></tr>`).join('')}
+  </table>
+
+  <div class="sec-sub">2.3. RECURSOS EXTERNOS (existentes na localidade do aeródromo):</div>
+  <table class="t">
+    <tr><th style="width:50%">RECURSO</th><th>TELEFONE DE CONTATO</th><th>TEMPO-RESPOSTA</th></tr>
+    ${D.re.map(r=>`<tr><td class="lbl">${esc(r.r)}</td><td>${esc(r.tel)||'—'}</td><td class="c">${esc(r.tempo)||'—'}</td></tr>`).join('')}
+  </table>
+
+  <div class="sec-sub">2.4. RECURSOS DISPONÍVEIS NA REDE MÉDICO-HOSPITALAR:</div>
+  <table class="t">
+    <tr><th>REDE MÉDICO-HOSPITALAR</th><th>Nº AMB.</th><th>Nº LEITOS</th><th>Nº MÉD.</th><th>TELEFONE</th><th>TEMPO-RESP.</th></tr>
+    ${D.hosp.map(h=>`<tr><td class="lbl">${esc(h.nome)||'—'}</td><td class="c">${esc(h.amb)||'—'}</td><td class="c">${esc(h.leitos)||'—'}</td><td class="c">${esc(h.med)||'—'}</td><td>${esc(h.tel)||'—'}</td><td class="c">${esc(h.tempo)||'—'}</td></tr>`).join('')}
+  </table>
+
+  <div class="sec-bar pb">3. IDENTIFICAÇÃO E CONTATO DO RESPONSÁVEL PELO ACIONAMENTO DOS RECURSOS DO PLEM</div>
+  <table class="t">
+    <tr><th>NOME</th><th>FUNÇÃO</th><th>TELEFONE</th><th>E-MAIL</th></tr>
+    <tr><td><strong>${ICARO.nome}</strong></td><td>${ICARO.funcao}</td><td>${ICARO.tel}</td><td>${ICARO.email}</td></tr>
+  </table>
+  <div class="sign-row">
+    <div class="sign-box">Local: ${esc(D.local)||'_______________________'}</div>
+    <div class="sign-box">Data: ${esc(D.dataAssin)||'_______________'}</div>
+    <div class="sign-box">Assinatura: _________________________________</div>
+  </div>
+
+  <div class="sec-bar pb">4. PROCEDIMENTOS PARA EMERGÊNCIAS AEROPORTUÁRIAS: FLUXOGRAMAS DE ACIONAMENTOS</div>
+  ${renderFluxo('4.1','EMERGÊNCIAS COM AERONAVES EM VOO OU EM SOLO (CONDIÇÃO DE URGÊNCIA, CONDIÇÃO DE SOCORRO E EMERG. MÉDICAS A BORDO DE AERONAVES)',true)}
+  ${renderFluxo('4.3','EMERGÊNCIAS MÉDICAS EM GERAL',false)}
+  ${renderFluxo('4.4.1','EMERGÊNCIAS COM DERRAMAMENTO DE COMBUSTÍVEL NO SÍTIO AEROPORTUÁRIO',true)}
+  ${renderFluxo('4.4.2','EMERGÊNCIAS COM PRODUTOS PERIGOSOS',true)}
+
+  ${renderPRAI()}
+
+  ${mapaPage('interno','6.1','MAPA DE GRADE INTERNO — SÍTIO AEROPORTUÁRIO')}
+  ${mapaPage('externo','6.2','MAPA DE GRADE EXTERNO — RAIO DE 8 KM')}
+
+  <div class="pfoot">
+    <span>PLEM Simplificado – ${esc(D.nome)||'Aeródromo'} | OACI: ${esc(D.oaci)||'—'} | ${esc(D.operador)||'—'}</span>
+    <span>Gerado em: ${new Date().toLocaleDateString('pt-BR')}</span>
+  </div>`;
+  setTimeout(()=>window.print(),400);
+}
+
+renderSB();updP();renderStep();
+</script>
+</body>
+</html>
